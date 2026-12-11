@@ -1,0 +1,27 @@
+# Binaries & build outputs
+/bin/
+*.exe
+*.test
+*.out
+coverage.txt
+
+# Local runtime state
+.muweave/
+*.db
+*.db-wal
+*.db-shm
+
+# Web frontend build & deps (web/dist is built into embed bundle, node_modules ignored)
+web/node_modules/
+web/.vite/
+web/coverage/
+
+# OS & editor junk
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+.env
+.env.local
+temp/integration-test-runs/
