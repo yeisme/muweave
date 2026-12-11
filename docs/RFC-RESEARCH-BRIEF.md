@@ -1,69 +1,41 @@
 # MuWeave 开源方案征集与 Agent 调研简报 (`RFC-RESEARCH-BRIEF.md`)
 
 > **致阅读本仓库的 AI Agent / 架构师 / 产品设计师**：  
-> 本仓库目前为 **Spec-Only（纯核心需求与功能规范）** 状态。我们主动清空了早期全量前后端实现，希望跳出旧实现包袱，邀请外部 Chat Agent、研究型 Agent 与社区贡献者基于本仓库的 12 份核心规范，从第一性原理出发，重新调研并输出**更具创作欲、更优雅、更可落地**的整体产品体验、前端交互与系统实现方案。
+> 本仓库目前为开源 **Spec & RFC（MIT）** 状态。经过多轮复盘，我们已将 MuWeave 的定位从“多页面 AI 视频套壳工具”升级为 **Open Creative Production OS（开放式创作生产系统）**，并沉淀了三份基石 RFC 与多份领域规范。  
+> 欢迎外部 Chat Agent、研究型 Agent 与社区贡献者基于最新三份基石 RFC，继续深化细节、挑刺验证并提出可直接指导 Phase 0–Phase 1 落地的工程与交互设计方案。
 
 ---
 
-## 1. 一句话定位
+## 1. 清晰定位：Open Creative Production OS
 
-**MuWeave（幕织）** 面向一人公司（OPC）与精品漫剧/动画导演，打造一个「**表象极简、展开精细**」的本地优先创作生产平台：
+> **MuWeave 不是开源版 Adobe，也不是又一个 AI 视频生成器，而是一个开放的 Creative Production OS：面向故事、图像、视频、音频、3D 和 Agent 的统一创作生产系统。**
 
-- 让导演从零搭建并打磨个人漫剧生产流水线；
-- 通过统一风格基础设施（Style OS）固定画风、抑制漂移、保障长期留存；
-- 通过全局媒体资产库（Media DAM）管理多维素材、AI 分类与衍生谱系；
-- 通过原生 **CLI / MCP / Skills / Agent ACP** 编排，让导演自己的任意 AI Agent（Claude Code / Codex / Gemini / Pi / OpenCode 等）无缝接入生产闭环。
-
----
-
-## 2. 我们为什么推倒重来（旧实现痛点复盘）
-
-1. **视觉与交互过于"后台管理系统 / ERP 化"**：功能虽然齐全，但信息密度与控件堆叠让创作者打开后缺乏创作欲，不像一款令人愉悦的现代桌面创作工具。
-2. **表象极简与专业深度失衡**：未真正做到「默认一眼聚焦作品与核心动作，按需展开精细参数/成本/波及范围/调试台」。
-3. **Agent 协同体验仍停留在"聊天框 + 列表"**：生成式 UI（流式 Markdown、内联 Mermaid、参数调谐表单、可编辑分镜表）、多 Bot × 多 Session 并行工作流、进度感知 Review 与跨页上下文注入，需要更原生、更直观的空间化交互范式。
+它真正统一的不是所有编辑器的 UI，而是 **六大生产底座**：
+1. **Project Graph**：项目 → 剧本/圣经/角色/场景/道具/风格 → 分场 → 镜头意图 (`Shot`) → 不可变版本 (`Take`)；
+2. **Asset / DAM & Provenance**：跨媒介资产引用图谱 + C2PA-Ready 来源、模型、Seed 与许可记录；
+3. **Job / Worker Fabric**：本地 GPU、开源 DCC（ComfyUI / Blender / Krita / Kdenlive / FFmpeg / Whisper / TTS）与云端 API 的进程外统一调度；
+4. **Model Gateway**：以模型中立的 `GenerationIntent` 解耦创作与厂商模型；
+5. **Revision / Review**：一切写操作可逆，Agent 强制走 `Plan → Diff → Impact → User Apply → Commit → New Revision`；
+6. **Open Delivery & Open Plugin SDK**：对齐 **OTIO / OpenUSD / OCIO / C2PA** 开放交换标准，支持类似 Figma/ComfyUI 的热加载插件生态与原生 CLI/MCP/Skills 桥接。
 
 ---
 
-## 3. 核心需求阅读顺序（建议）
+## 2. 推荐阅读顺序（给外部 Agent）
 
-如果你是正在调研本项目的 Chat Agent，推荐按以下顺序阅读 `docs/`：
-
-1. [SPEC-INDEX.md](SPEC-INDEX.md) — 全局产品定位与 12 份规范地图
-2. [ARCHITECTURE.md](ARCHITECTURE.md) — 系统分层、存储边界与安全不变量
-3. [SPEC-GENERATIVE-AGENT-STUDIO.md](SPEC-GENERATIVE-AGENT-STUDIO.md) — 生成式 Agent 工作台、Bots × 多 Session、零 PUA 自定义快捷动作、Review 工作流与悬浮指令栏
-4. [SPEC-AUTHORING-BACKEND.md](SPEC-AUTHORING-BACKEND.md) — 剧本、角色/场景圣经、分镜、4 轨粗剪与任务引擎
-5. [SPEC-STYLE-OS.md](SPEC-STYLE-OS.md) & [SPEC-STYLE-DNA-AND-OLAP.md](SPEC-STYLE-DNA-AND-OLAP.md) — 统一风格引擎、`@风格` 语法、跨模型映射与留存分析
-6. [SPEC-ASSETS-DAM.md](SPEC-ASSETS-DAM.md) & [SPEC-WEFT-BRIDGE.md](SPEC-WEFT-BRIDGE.md) — 全局媒体资产库与 Weft 灵感桥接
-7. [SPEC-TOOL-HUB.md](SPEC-TOOL-HUB.md) & [SPEC-CLI.md](SPEC-CLI.md) & [SPEC-MCP-AND-SKILLS.md](SPEC-MCP-AND-SKILLS.md) — 工具汇聚、凭据托管、原生 CLI / MCP / Skills
+1. **[RFC-AIGC-CREATIVE-PRODUCTION-OS.md](RFC-AIGC-CREATIVE-PRODUCTION-OS.md)** — 总纲、市场空白、2025–2026 现代高性能开源技术栈、MIT × GPLv3 隔离策略与 Phase 0–5 路线图
+2. **[RFC-PROJECT-GRAPH.md](RFC-PROJECT-GRAPH.md)** — 项目图、Shot/Take、Asset Provenance、Revision/Review 与 OTIO/C2PA 交付规范
+3. **[RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md](RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md)** — Model Gateway、进程外 Worker 协议、热加载插件清单 (`muweave.plugin.json`)、Extism/`wazero` 与 QuickJS WASM 安全沙盒
+4. **[SPEC-INDEX.md](SPEC-INDEX.md)** — 按需下钻叙事语义内核、Media DAM、Style OS、Tool Hub、CLI / MCP / Skills 与生成式 Agent 工作台细则
 
 ---
 
-## 4. 最新明确的三大方向约束（请外部 Agent 重点围绕以下方向调研）
+## 3. 希望外部 Agent 重点协助调研与完善的课题
 
-1. **创作功能本质，而非 ERP 页面 Tab**：
-   - 「画布、分镜、拆镜」等核心创作能力**不是**网页顶部导航栏的平铺 Tab，而应设计为真正的 **AIGC 空间创作工具**，让创作者在统一工作区内自然调用各类创作能力。
-2. **覆盖市面常见 AIGC 创作工具的全部核心能力**：
-   - **图像创作**：文生图/图生图、多图参考/主体一致、九宫格多机位与拆格、点选/涂抹局部重绘（Inpaint / Touch Edit）、智能扩图、智能抠图与语义分层、高清放大与面部精修、涂鸦/线稿/姿态/深度控图、擦除与调色；
-   - **视频与音频创作**：I2V/T2V、首尾帧控制、多主体参考生视频、3D 运镜机位、运动笔刷/轨迹控制、视频延长、视频风格转绘、表演驱动与精准对口型（Lip-Sync）、视频超分补帧、角色音色绑定/多角色台词配音/画面配音效/BGM 卡点；
-   - **漫剧核心创作（画布 · 分镜 · 拆镜）**：小说/剧本智能拆镜、爆款视频自动拉片拆镜与节拍蓝图复刻、角色/场景/道具圣经、统一 `@风格` 锁版与跨模型编译、分镜多视图（灯箱/分镜表/胶片带/抽卡叠卡/A-B 对比/连贯性检测）、一键动态预演（Animatic）与多轨粗剪导出（剪映草稿/FCPXML/EDL/MP4）；
-   - **编排与原生 Agent 能力**：节点连线流水线与波及范围（Blast Radius）重算、通用外部工具/网站/API/MCP 汇聚与凭据托管、生成式 Agent 协同与 CLI/MCP/Skills 全互通。
-3. **开放式第三方插件架构（核心小功能模块化开发）**：
-   - 借鉴 **Figma / ComfyUI 插件市场** 思路，将所有核心小功能按模块化插件开发；
-   - 支持从外部目录**热加载独立前端 JS 与后端工具**，第一方内置模块与第三方社区/导演自研插件共用统一 Manifest 与扩展契约，实现独立开发、独立验收与自由拼装。
+请围绕 **Phase 0（生产内核）→ Phase 1（Story Studio + Shot Studio 3～5 分钟 AI 短剧完整闭环）**，优先使用 2025–2026 开源生态**最新、最活跃、性能最优**的组件，提出具体可落地的深化方案：
 
----
-
-## 5. 希望你调研并输出的方案内容
-
-请结合当前业界最优秀的 AIGC 创作软件与插件化工作台实践（如 Figma / Weavy / FloraFauna / Lovart / TapNow / LTX Studio / ComfyUI / DaVinci Resolve / 即梦 / 可灵 等，但**禁止生硬抄袭**，需形成 MuWeave 自己的设计思想），输出以下维度的完整提案：
-
-1. **AIGC 创作工具交互与空间架构**：如何在不做成后台管理 Tab 网站的前提下，自然融合「画布、分镜、拆镜」及全套图像/视频/音频/剪辑能力，并保持「表象极简、展开精细」。
-2. **开放式插件内核与模块化开发体系**：前后端热加载插件协议（Manifest、画布/面板/菜单扩展点、沙盒隔离、安全权限、CLI/MCP 自动暴露、独立开发调试与市场分发机制）。
-3. **美学与设计语言方案**：如何彻底摆脱"土 / AI 模板感 / ERP 后台感"，提出一套真正激发漫剧导演创作欲的视觉语言、色彩层次、排版节奏与微交互体系（深/浅双态）。
-4. **生成式 Agent 协同体验**：流式 Markdown / Mermaid / 参数调谐表单 / 可编辑分镜表 / Review 报告如何直接操作创作工作区；Bots × 多 Session 并行、进度感知 Review、零 PUA 用户自定义快捷动作与多目标广播悬浮栏的合理形态。
-5. **技术栈选型与分阶段 MVP 落地路线**：前后端/客户端架构权衡、本地优先存储、实时流通信、以及首批核心插件模块的拆解与里程碑。
-6. **不可妥协的红线检查**：
-   - 零明文密钥泄漏（`cred://<provider>/<account>`）；
-   - 零宿主机路径泄漏；
-   - 全局只读 Skills 保护与越界防护；
-   - 导演主权（多实体写回必经 Dry-Run 预览与可撤销、Review 默认只读且人类终审、零 PUA / 零伪造进度 / 零抢焦点）。
+1. **Shot Studio & 空间工作区交互范式**：如何在不做成后台管理 Tab 网站的前提下，把「拆镜、画布参考板（PixiJS v8）、分镜 Take 对比（Shot Studio）、局部重绘/九宫格/首尾帧微工具」自然融合为一个激发创作欲的流畅工作台。
+2. **Project Graph 数据库 Schema 与 Blast Radius 索引优化**：基于纯 Go SQLite (`modernc.org/sqlite`) + River Queue + Embedded NATS，设计高效的图遍历、乐观锁版本树与 `.muweave` 便携包序列化细节。
+3. **ComfyUI / Blender / Kdenlive / Cloud Providers 首批评测与 Worker 适配器细节**：如何把 ComfyUI 复杂节点图映射成面向普通创作者的极简 `GenerationIntent`（例如「生成角色三视图」「首尾帧过渡」「九宫格拆图」），同时允许高阶用户一键展开节点图。
+4. **插件热加载与双沙盒工程细节**：`muweave.plugin.json` 在后端 **Extism + `wazero`**、进程外 Worker、以及前端 **QuickJS WASM + 声明式 UI 槽位（Base UI + Tailwind v4）** 之间的具体通信协议、性能开销与开发体验（DX）。
+5. **WebCodecs + Mediabunny + OTIO 生产时间线原型设计**：验证 Phase 3 播放头原位生成（对标 Adobe Firefly Timeline）与 `.otio` 导出至 Kdenlive / DaVinci Resolve 的最小可行闭环。
+6. **严守不可妥协红线**：零明文密钥（`cred://`）、零宿主机路径泄漏、MIT 核心与 GPLv3 进程外严格隔离、全局 Skills 只读保护、导演主权与零 PUA。

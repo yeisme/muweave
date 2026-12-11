@@ -3,7 +3,8 @@
 > **Status**: Normative target for **MuWeave v1.0 — "Director's Generative Studio"**. Frozen when `docs/v10-generative-agent-studio-spec` merges to `main`.
 > **Baseline**: every statement about current behavior cites commit `05072d8` (v0.9 fully merged).
 > **Owner Packages**: `internal/acp/**`, `internal/api/v10_*.go`, `internal/cli/cmd_v10_*.go`, `internal/mcp/v10_*.go` + `internal/mcp/catalog/**`, `internal/storage/oltp/*_v10_*.go`, `internal/drama/storyboard_commit*.go`, `packages/agent-ui/**`, `web/src/views/agents/**`, `web/src/components/spatial/AgentCommandDock.tsx`, `web/src/adapters/agent/**`, `web/src/components/quick-actions/**`.
-> **Parent Index**: [SPEC-INDEX.md](SPEC-INDEX.md) · **Visual Companion**: [DESIGN-CINEMA-UI-V10.md](DESIGN-CINEMA-UI-V10.md) · **Related**: [SPEC-AGENT-UI-KIT.md](SPEC-AGENT-UI-KIT.md) (`AUI-09`–`AUI-12`), [SPEC-UX-AND-INTERACTION.md](SPEC-UX-AND-INTERACTION.md) (`UX-11`, `UX-12`), [SPEC-STYLE-OS.md](SPEC-STYLE-OS.md), [SPEC-CLI.md](SPEC-CLI.md), [SPEC-MCP-AND-SKILLS.md](SPEC-MCP-AND-SKILLS.md)
+> **Parent Index**: [SPEC-INDEX.md](SPEC-INDEX.md) · **Foundational RFCs**: [RFC-AIGC-CREATIVE-PRODUCTION-OS.md](RFC-AIGC-CREATIVE-PRODUCTION-OS.md), [RFC-PROJECT-GRAPH.md](RFC-PROJECT-GRAPH.md), [RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md](RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md) · **Related**: [SPEC-STYLE-OS.md](SPEC-STYLE-OS.md), [SPEC-CLI.md](SPEC-CLI.md), [SPEC-MCP-AND-SKILLS.md](SPEC-MCP-AND-SKILLS.md)
+> **Note**: Historical UI implementation documents were intentionally retired; visual design & plugin UI slots are open to fresh design under the Open Creative Production OS RFCs.
 
 The key words **MUST**, **MUST NOT**, **REQUIRED**, **SHALL**, **SHALL NOT**, **SHOULD**, **SHOULD NOT**, **RECOMMENDED**, **MAY**, and **OPTIONAL** in this document are to be interpreted as described in RFC 2119.
 
@@ -54,7 +55,7 @@ Director feedback on v0.9: *"这个产品设计不行，太土了，虽然什么
 | D5 | Agent output is a wall of text | `MarkdownBlock` = headings / lists / tables / quotes / code only; Mermaid via a 3-diagram mini engine (`renderOfflineMermaidSvg`); storyboards arrive as inert GFM tables | The director re-types tables into `/storyboard`; most Mermaid types fall back to source |
 | D6 | The Dock talks to one target with one chip | `contextChip` is a single label derived from `selection.kind ∈ {shot, stage, anchor, doc}` | Cannot hand three shots + a style + an asset to two Bots at once |
 | D7 | Telemetry blind spots | No tokens, no time-to-first-token, no step, no progress on `acp.Session` | Bots cannot be compared on cost or speed; any progress bar would be fiction |
-| D8 | Visual drift ("ERP / 土") | 94% of explicit font sizes ≤ 12px; terracotta `--accent` vs Amber `--aui-accent`; light `ink-muted` at 3.62:1 — full audit in [DESIGN-CINEMA-UI-V10.md §1](DESIGN-CINEMA-UI-V10.md) | Dense, tiring, sub-AA reading surfaces |
+| D8 | Visual drift ("ERP / 土") | 94% of explicit font sizes ≤ 12px; terracotta `--accent` vs Amber `--aui-accent`; light `ink-muted` at 3.62:1 — historical UI audit (retired; see [RFC-RESEARCH-BRIEF.md](RFC-RESEARCH-BRIEF.md)) | Dense, tiring, sub-AA reading surfaces |
 
 ### 1.2 Product Thesis — "Output Is an Instrument"
 
@@ -774,7 +775,7 @@ stateDiagram-v2
 
 ## 9. Mission Control — Parallel Split Workspace (`MSC`)
 
-Visual specification: [DESIGN-CINEMA-UI-V10.md §4.1](DESIGN-CINEMA-UI-V10.md).
+Visual design is open to fresh Studio/Plugin UI design (see [RFC-AIGC-CREATIVE-PRODUCTION-OS.md](RFC-AIGC-CREATIVE-PRODUCTION-OS.md)).
 
 - **MSC-01 (`MUST`) Information architecture**: `/agents` sub-tabs become `missions` (任务舱, default) · `bots` (Bot 与动作: Bot library, Quick Action buttons, Review templates) · `skills` · `mcp`. `AgentHubSubTab` adds `'missions' | 'bots'`; the legacy `'acp'` value and the `muweave:open-acp-console` window event route to `missions` with the target session focused. All `§0.1` test anchors remain on the focused pane.
 - **MSC-02 (`MUST`) Layout matrix**:

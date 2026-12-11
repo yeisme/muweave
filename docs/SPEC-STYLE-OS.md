@@ -1,7 +1,7 @@
 # MuWeave v0.9 Unified Style OS Specification (`docs/SPEC-STYLE-OS.md`)
 
 > **Status**: **FROZEN** normative contract for Milestone B (`internal/styleos/**`, `internal/storage/oltp/models_v09_styleos.go`, `internal/storage/oltp/repo_v09_styleos.go`, `internal/api/v09_styleos.go`, `internal/mcp/**`, `internal/cli/**`, `web/src/views/styles/**`, `web/src/components/styles/**`, `web/src/components/shell/AppShell.tsx`).
-> **Parent Index**: [SPEC-INDEX.md](SPEC-INDEX.md) · **Companion Specs**: [SPEC-ASSETS-DAM.md](SPEC-ASSETS-DAM.md) · [SPEC-WEFT-BRIDGE.md](SPEC-WEFT-BRIDGE.md) · [SPEC-UX-AND-INTERACTION.md](SPEC-UX-AND-INTERACTION.md)
+> **Parent Index**: [SPEC-INDEX.md](SPEC-INDEX.md) · **Companion Specs**: [SPEC-ASSETS-DAM.md](SPEC-ASSETS-DAM.md) · [SPEC-WEFT-BRIDGE.md](SPEC-WEFT-BRIDGE.md) · [RFC-PROJECT-GRAPH.md](RFC-PROJECT-GRAPH.md)
 
 ---
 

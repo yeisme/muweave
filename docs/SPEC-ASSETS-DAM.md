@@ -1,7 +1,7 @@
 # MuWeave v0.9 Next-Gen Media DAM Specification (`docs/SPEC-ASSETS-DAM.md`)
 
 > **Status**: **FROZEN** normative contract for Milestone A (`internal/dam/**`, `internal/decision/**`, `internal/storage/oltp/*_v09_dam.go`, `internal/api/v09_dam.go`, `internal/mcp/v09_dam.go`, `internal/cli/cmd_v08_assets_jobs.go`, `web/src/components/assets/**`, `web/src/views/assets/AssetsPageView.tsx`).
-> **Parent Index**: [SPEC-INDEX.md](SPEC-INDEX.md) · **Companion Specs**: [SPEC-STYLE-OS.md](SPEC-STYLE-OS.md) · [SPEC-WEFT-BRIDGE.md](SPEC-WEFT-BRIDGE.md) · [SPEC-UX-AND-INTERACTION.md](SPEC-UX-AND-INTERACTION.md)
+> **Parent Index**: [SPEC-INDEX.md](SPEC-INDEX.md) · **Companion Specs**: [SPEC-STYLE-OS.md](SPEC-STYLE-OS.md) · [SPEC-WEFT-BRIDGE.md](SPEC-WEFT-BRIDGE.md) · [RFC-PROJECT-GRAPH.md](RFC-PROJECT-GRAPH.md)
 
 ---
 

@@ -1,6 +1,6 @@
 # Agent integration
 
-> **Canonical v0.8 Specifications**: [SPEC-INDEX.md](SPEC-INDEX.md) · [SPEC-CLI.md](SPEC-CLI.md) · [SPEC-MCP-AND-SKILLS.md](SPEC-MCP-AND-SKILLS.md) · [SPEC-UX-AND-INTERACTION.md](SPEC-UX-AND-INTERACTION.md) · [AGENTS.md](../AGENTS.md)
+> **Canonical v0.8 Specifications**: [SPEC-INDEX.md](SPEC-INDEX.md) · [SPEC-CLI.md](SPEC-CLI.md) · [SPEC-MCP-AND-SKILLS.md](SPEC-MCP-AND-SKILLS.md) · [RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md](RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md) · [AGENTS.md](../AGENTS.md)
 
 Start the single binary with the same `--project` for CLI, MCP and Studio. The project determines the selected series, configured storage and starter tools. Record agent activity using `--actor`.
 
@@ -78,4 +78,4 @@ The binary embeds four Markdown SOPs. `skills list` enumerates them, `skills ins
 | `muweave-tool-onboarding` | Register and inspect a provider, supply broker references and exercise a trial call. |
 | `muweave-boutique-qc` | Inspect style drift and retention signals, record taste and recompute affected shots. |
 
-Claude Code and Codex have `--target claude` and `--target codex` presets. The shared `--target agents` preset writes to the project’s `.agents/skills` directory. For AGY, Cursor or Pi, use the host’s configured skill directory with `--dir`, or read the SOPs as Markdown and register the stdio MCP command with that host. Native skill discovery depends on the host configuration. [v0.2 wire contract](v0.2-api-contract.md) · [v0.3 wire contract](v0.3-api-contract.md) · [v0.4 wire contract](v0.4-api-contract.md) · [v0.5 wire contract](v0.5-api-contract.md) · [v0.7 wire contract](v0.7-api-contract.md)
+Claude Code and Codex have `--target claude` and `--target codex` presets. The shared `--target agents` preset writes to the project’s `.agents/skills` directory. For AGY, Cursor or Pi, use the host’s configured skill directory with `--dir`, or read the SOPs as Markdown and register the stdio MCP command with that host. Native skill discovery depends on the host configuration. See [RFC-PROJECT-GRAPH.md](RFC-PROJECT-GRAPH.md) and [RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md](RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md) for canonical API & plugin/worker contracts.

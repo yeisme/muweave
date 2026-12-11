@@ -1,8 +1,7 @@
 # MuWeave v0.6 Pure-Backend Narrative Semantic Kernel & Auctra Bridge Specification
 
 > **Status**: FROZEN Backend Architecture Spec for MuWeave v0.6 (Pure-Backend First, Zero Frontend Scope).
-> **Baseline**: Builds strictly on top of frozen v0.1–v0.4 Drama Studio Platform ([v0.4 wire contract](v0.4-api-contract.md)) and frozen **v0.5 Loom Spatial OS** ([v0.5 wire contract](v0.5-api-contract.md)).
-> **Companion Wire Contract**: [v0.6 Authoring & Auctra Bridge Wire Contract](v0.6-authoring-api-contract.md).
+> **Parent Architecture**: [RFC-AIGC-CREATIVE-PRODUCTION-OS.md](RFC-AIGC-CREATIVE-PRODUCTION-OS.md) · [RFC-PROJECT-GRAPH.md](RFC-PROJECT-GRAPH.md) · [RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md](RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md).
 > **Delivery Strategy**: Strictly two-wave pure-Go backend delivery — **Wave A** (`internal/auctrabridge/**`, new `internal/drama/*.go` semantic modules, `internal/hub/templates/auctra.yaml`) has **100% zero file overlap** with in-flight v0.5 Loom Spatial OS work; **Wave B** wires OLTP `V06Models`, HTTP routes, CLI, MCP, `app.App`, and `muweave.backup/v1` after v0.5 lands.
 
 ---
@@ -1055,7 +1054,7 @@ Executed strictly after v0.5 Loom Spatial OS merges into `main`:
 | **OLTP v0.6 Schema & Repo** | `internal/storage/oltp/models_v06.go` (new)<br>`internal/storage/oltp/repo_v06.go` (new)<br>`internal/storage/oltp/v06_test.go` (new)<br>`internal/storage/oltp/db.go` (1-line `MigrateV06` hook) | 8 `V06Models()` tables, SQLite + PostgreSQL GIN indexes, workspace-scoped optimistic-lock CRUD. |
 | **App Container & Orchestrator** | `internal/app/v06.go` (new)<br>`internal/app/container.go` (wire `AuctraBridge` + `Authoring`) | Dual-mode selector (`auctra_bridge` ↔ `builtin_semantic`), governed rename/candidate commit tx, `agent_activity_events` & SSE emission. |
 | **Promotion Provenance** | `internal/drama/compiler.go` (additive metadata fields only) | Populate `source_doc_id`, `adapted_from_doc_id`, `entity_ids`, `scene_ref`, `auctra_canon_digest` onto compiled shots and `ArtifactLineage`. |
-| **HTTP/SSE API** | `internal/api/v06_authoring.go` (new)<br>`internal/api/v06_auctra.go` (new)<br>`internal/api/v06_test.go` (new)<br>`internal/api/server.go` (1-line `registerV06Routes(mux)`) | All `/api/v1/drama/*` & `/api/v1/auctra/*` endpoints defined in [v0.6 wire contract](v0.6-authoring-api-contract.md). |
+| **HTTP/SSE API** | `internal/api/v06_authoring.go` (new)<br>`internal/api/v06_auctra.go` (new)<br>`internal/api/v06_test.go` (new)<br>`internal/api/server.go` (1-line `registerV06Routes(mux)`) | All `/api/v1/drama/*` & `/api/v1/auctra/*` authoring & bridge endpoints (aligned with [RFC-PROJECT-GRAPH.md](RFC-PROJECT-GRAPH.md)). |
 | **CLI & MCP Parity** | `internal/cli/cmd_v06.go` (new) + `root.go` wire<br>`internal/mcp/v06.go` (new) + `server.go` wire (42 → 52 tools) | Complete `--json`/`--agent`/`--dry-run` CLI parity and 10 new native MCP tools. |
 | **Verified Backup Extension** | `internal/auth/backup.go` + `internal/auth/auth_test.go` | Snapshot/restore v0.4 + v0.5 + v0.6 tables (`omitempty` backward-compatible `muweave.backup/v1`) + `bible/` & `.md`/`.fountain` GitFS allowlist + strict `.auctra/**` exclusion. |
 

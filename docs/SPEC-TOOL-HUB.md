@@ -45,7 +45,7 @@ MuWeave v0.4 ships `hub.SlotRouter` alongside an 18-provider quick-connect catal
 `text.script`, `image.character`, `image.keyframe`, `video.i2v`, `audio.tts`, `audio.bgm`, `qc.audit`, `breakdown.analyze`.
 
 - **One-Click Connect (Zero Plaintext Guarantee)**: `POST /api/v1/hub/providers/connect` and `muweave providers connect <id> --secret-stdin` store optional write-only secrets into the `0600` encrypted Vault, write `tools/<tool_id>.yaml` referencing logical `cred://...` pointers only (guarded against plaintext leaks before write), reload the registry, and return strictly redacted readiness status.
-- **Creative Slot Routing**: `PUT /api/v1/hub/slot-routes`, `muweave providers routes --set <slot>=<tool_id>[:<model>]`, and MCP `provider_routes` atomically persist `.muweave/slot-routes.json` (`0600`) with automatic graceful fallback to `builtin-director` whenever a routed external tool lacks credentials or is offline. [v0.4 wire contract](v0.4-api-contract.md)
+- **Creative Slot Routing**: `PUT /api/v1/hub/slot-routes`, `muweave providers routes --set <slot>=<tool_id>[:<model>]`, and MCP `provider_routes` atomically persist `.muweave/slot-routes.json` (`0600`) with automatic graceful fallback to `builtin-director` whenever a routed external tool lacks credentials or is offline. See [RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md](RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md).
 
 ## Signed plugin marketplace (`internal/marketplace`)
 
@@ -62,7 +62,7 @@ MuWeave v0.3 ships a cryptographically verified local plugin marketplace backed 
   - `web_driver`: `muweave/kling-studio-web` (`tool_id: kling-studio-web`)
 
 Surfaces:
-- HTTP: `GET /api/v1/marketplace/plugins`, `POST /api/v1/marketplace/{install|upgrade|revoke|rollback}` ([v0.3 wire contract](v0.3-api-contract.md))
+- HTTP: `GET /api/v1/marketplace/plugins`, `POST /api/v1/marketplace/{install|upgrade|revoke|rollback}` (see [RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md](RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md))
 - CLI: `muweave plugin {list|install|upgrade|revoke|rollback|publishers}` (alias `muweave marketplace ...`)
 - MCP: `plugin_list`, `plugin_install`, `plugin_upgrade`, `plugin_revoke`, `plugin_rollback`
 
@@ -96,4 +96,4 @@ The `credentialctl` bridge detects its executable and supports metadata lookup, 
 | Eikona | `eikona/default` and optional `base_url` | `yeisme-target://eikona/channel/default` |
 | Sonora | `sonora/default` | `yeisme-target://sonora/provider/default` |
 
-A file provision snapshots previous bytes, existence and permissions in an encrypted snapshot before replacing the target. Rollback restores those bytes or removes a newly created file. External bridge exports follow the target bridge’s behavior. A rollback request needs a local provision snapshot ID. [v0.2 wire examples](v0.2-api-contract.md) · [v0.3 wire contract](v0.3-api-contract.md)
+A file provision snapshots previous bytes, existence and permissions in an encrypted snapshot before replacing the target. Rollback restores those bytes or removes a newly created file. External bridge exports follow the target bridge’s behavior. A rollback request needs a local provision snapshot ID. See [RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md](RFC-OPEN-PLUGIN-WORKER-PROTOCOL.md).
