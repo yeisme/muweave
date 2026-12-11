@@ -105,21 +105,19 @@ flowchart TD
 
 本规范明确要求选用当前开源生态**最成熟、性能最优、维护活跃**的现代技术组合，主动淘汰存在明显性能、体积或工程债问题的旧方案。
 
-| 架构层 | 推荐现代开源方案（2025–2026） | 选型理由与性能优势 | 明确淘汰的旧方案及原因 |
+| 架构层 | 推荐现代开源方案（2025–2026，Pure Native C/S） | 选型理由与性能优势 | 明确淘汰的旧方案及原因 |
 | :--- | :--- | :--- | :--- |
-| **核心后端引擎** | **Go 1.24+ (`CGO_ENABLED=0`)** 单静态二进制 | 零运行时依赖、毫秒级冷启动、原生高并发调度、极简跨平台分发（macOS/Linux/Windows） | 重型 Python/Node 主后端（打包与并发调度脆弱、依赖地狱） |
-| **API 通信双轨** | **ConnectRPC (`connect-go` / `connect-es`)** + **Huma v2 (OpenAPI 3.1)** | ConnectRPC 负责强类型 Protobuf 双向流与内部 Worker/Studio RPC（浏览器直连无需 grpc-gateway）；Huma v2 基于 Go 泛型自动生成标准 OpenAPI 3.1 REST/JSON，零注释宏 | 手写散落 REST + 无 Schema 同步；或笨重的 gRPC + Envoy/grpc-gateway |
+| **核心服务端 (`muweaved`)** | **Go 1.24+ (`CGO_ENABLED=0`)** 独立守护进程 + 单静态 CLI/MCP | 零运行时依赖、毫秒级冷启动、原生高并发调度，单机托管与远端 Linux GPU 服务器部署完全同构 | 重型 Python/Node 主后端（打包与并发调度脆弱、依赖地狱） |
+| **C/S 通信契约** | **Protobuf v1 + gRPC / ConnectRPC**（本地 UDS / Named Pipe，远端 HTTP/2 + mTLS）+ **独立媒体数据面（`LocalMediaLease` / HTTP/2 Range Proxy）** | 强类型三端代码生成（Go/Dart/Rust）、零拷贝本地媒体读取、亚毫秒本地 IPC、天然支持本机轻量剪片连远端 4090/5090 | 用 Web/REST 轮询或经 RPC 序列化传大视频（必 OOM/卡顿） |
 | **本地 OLTP 与任务队列** | **SQLite (`modernc.org/sqlite`, WAL)** + **River Queue** | 纯 Go 零 CGO；WAL 模式亚毫秒级本地事务；River Queue 直接复用 SQLite/PostgreSQL 实现崩溃可恢复的持久化作业队列 | **Temporal**（本地桌面单机场景需集群+ES，过重）；内存 `chan` 队列（重启即丢任务） |
-| **实时事件总线** | **Embedded NATS (`nats-server`)** + **SSE 多路复用** | Go 进程内嵌入式 NATS 提供微秒级事件路由与主题扇出，前端单标签页保持 `≤ 2` 条 SSE 连接 | 无界轮询或每会话独立 WebSocket/EventSource 风暴 |
+| **实时事件总线** | **Embedded NATS (`nats-server`)** + **单流游标续传 (`EventStreamService`)** | Go 进程内嵌入式 NATS 微秒级路由扇出，服务端 15Hz 节流合并进度帧，客户端单 gRPC Stream 断点续传 | 无界轮询或多连接 EventSource 风暴 |
 | **本地分析（OLAP）** | **DuckDB**（独立分析 Worker / 进程外插件） | 针对百万行留存/漂移/成本 Parquet/CSV 日志的零集群嵌入式极速分析，且不污染主二进制的 `CGO_ENABLED=0` 约束 | 强绑远程 ClickHouse 集群导致个人 OPC 无法零配置启动 |
 | **内容寻址存储（CAS）** | **BLAKE3 / SHA-256 本地 CAS** + 可选 S3/R2 兼容同步 | 资产全局去重、版本秒级回滚、项目可完整打包迁移 | 散落宿主机绝对路径引用（换机即断链） |
-| **进程内 Wasm 扩展与溯源** | **Extism + `wazero`**（纯 Go Wasm）+ **`c2pa-rs` (Wasm)** | 零 CGO 安全沙盒运行第三方数据转换插件，并把 Rust 官方 `c2pa-rs` 编成 Wasm 模块无缝签发/校验 C2PA Content Credentials | 直接用 CGO 链接 Rust/C++ 动态库（破坏跨平台静态编译与安全隔离） |
-| **桌面端分发形态** | **浏览器本地工作台优先** + **Tauri v2** 可选轻量桌面壳 | Tauri v2 仅 ~15MB 体积、原生低内存、通过 `tauri-plugin-shell` 托管 Go Sidecar 与能力级 IPC 权限 | **Electron**（150MB+ 体积、双 V8/Chromium 高内存占用，和本地 GPU 抢内存） |
-| **前端核心框架与工具链** | **React 19 + React Compiler** + **Vite 6 (Rolldown)** + **Tailwind CSS v4 (Oxide)** + **Biome** + **TanStack Router / Query** + **Zustand** + **Base UI / shadcn** | React Compiler 编译期自动记忆化消除画布/分镜高频重渲染；React 19.2 `<Activity>` 后台保活重视图不卡主线程；Vite 6/Rolldown + Tailwind v4 Oxide + Biome 全 Rust 工具链极速构建；Base UI 零冗余无头原语 | Webpack/Babel、ESLint+Prettier 慢链、Tailwind v3 JS 配置、手写海量 `useMemo` |
-| **空间画布与节点图引擎** | **PixiJS v8 (WebGPU/WebGL2, `@pixi/react` v8)** + **XYFlow / React Flow v12** | **双引擎分层**：高密度视觉画板/图网/局部涂抹/数千张缩略图走 **PixiJS v8 WebGPU**（60/120fps，v8 原生 JSX 代理无包装开销）；结构化节点流水线（Phase 4）走 **XYFlow v12**（细粒度 `useNode` 订阅，兼容 React Compiler） | 纯 DOM 渲染数千张画布素材（必卡顿）；或拿自研 Canvas 重写完整节点图 |
-| **浏览器端预演与时间线** | **WebCodecs API + Mediabunny** + **WebGPU `OffscreenCanvas`** + **OTIO JSON** | 零上传硬件加速逐帧解码/混流/拖拽预演，Web Worker 内运行不阻塞 UI，时间线原生对齐 `.otio` 开放格式 | 在浏览器里跑慢且吃内存的 `ffmpeg.wasm` 做日常时间线拖拽 |
-| **前端第三方插件沙盒** | **QuickJS WASM (`quickjs-emscripten`)** / 隔离 Web Worker + 能力声明面板 | 第三方社区插件脚本运行在隔离 Wasm 虚拟机或受限 Worker 中，通过声明式 UI 协议或受限能力桥与宿主画布交互，永不窃取凭据与宿主 DOM | 直接 `eval` / 无隔离 `<script>` 注入第三方插件 |
-| **原生 Agent 协议** | **MCP (Model Context Protocol)** + **ACP** + **CLI (`muweave.cli/v1`)** + **Skills-in-MCP** | 精简/全量双档 Token 预算控制，让 Claude Code / Codex / AGY / Pi / Cursor 直接把 MuWeave 当作原生工具调用 | 封闭的私有聊天框，无法接入用户自己的外部 Agent |
+| **进程内 Wasm 扩展与溯源** | **Extism + `wazero`**（纯 Go Wasm）+ **`c2pa-rs` (Wasm)** | 零 CGO 安全沙盒运行第三方插件逻辑，并把 Rust 官方 `c2pa-rs` 编成 Wasm 模块无缝签发/校验 C2PA Content Credentials | 直接用 CGO 链接动态库（破坏跨平台静态编译与安全隔离） |
+| **纯粹原生桌面客户端（零 Web）** | **主推：Flutter Desktop (Impeller GPU + `media_kit`/libmpv + gRPC + `flutter_rust_bridge`)**<br>**极客备选：Rust GPUI (`gpui` + `gpui-component` + `tonic`)**（详见 [RFC-NATIVE-CS-CLIENT.md](RFC-NATIVE-CS-CLIENT.md)） | **零 WebView / 零 Electron / 零 HTML·JS**：原生 Metal/Vulkan 60–120fps、开箱即用 `libmpv` 硬解 H.264/HEVC/ProRes/AV1、成熟中文 IME、macOS/Windows/Linux 全平台原生编译，不与本地 GPU 抢内存 | **Web SPA / Electron / Tauri WebView**（浏览器显存争抢、编解码与多屏窗口受限）；**Go GUI (Gio/Fyne)**（缺乏重媒体与视频硬解生态） |
+| **空间画布与时间线渲染** | **原生 GPU 渲染（Impeller `CustomPainter` / GPUI Shader + `libmpv` Native Texture）+ OTIO JSON** | 60/120fps 视口虚拟化绘制千镜分镜表、无限参考板、局部涂抹 Mask 与多轨 Animatic 预演，时间线原生对齐 `.otio` | 浏览器 DOM / `ffmpeg.wasm` / WebCodecs 沙盒限制 |
+| **原生第三方插件 UI 扩展** | **SDUI（Protobuf 声明式 `UiNode` 原生树）+ `CanvasDrawOp` 向量叠加流** + 服务端 Extism Wasm / 进程外 Worker | 第三方插件零前端代码、零宿主进程 `dlopen` 闪退风险，天然保持 100% 原生视觉一致与 120fps 画布交互 | 浏览器 JS 注入或客户端加载不可信原生 `.dylib/.dll` |
+| **原生 Agent 协议** | **MCP (Model Context Protocol)** + **ACP** + **CLI (`muweave.cli/v1`)** + **Skills-in-MCP** | 精简/全量双档 Token 预算控制，与桌面客户端平等接入同一 `muweaved` 守护进程 | 封闭私有聊天框，无法接入用户自己的外部 Agent |
 
 ---
 
@@ -166,13 +164,13 @@ MuWeave 拥有内部的 `Project Graph` 以便实时编排，但**所有对外�
 - **成功标准**：导演仅用 MuWeave（配 1 个本地 ComfyUI 或云端 Provider Worker）即可完成一部 3–5 分钟短剧的全镜头拆解、生成、对比与回溯。
 
 ### Phase 2 · 资产中心、审阅与交付（Asset / Visual Board / Review / Delivery）
-- **目标**：上线 PixiJS v8 加速的 Visual Board（参考板/风格板/九宫格/局部重绘插件）、全局资产库与跨项目复用、`@风格` 锁版与 Blast Radius 波及重算、帧级锚定审阅与审批、完整交付包导出（含 Provenance 清单与项目迁移包）。
+- **目标**：上线原生 GPU 120fps 的 Visual Board（参考板/风格板/九宫格/局部重绘微模块）、全局资产库与跨项目复用、`@风格` 锁版与 Blast Radius 波及重算、帧级锚定审阅与审批、完整交付包导出（含 Provenance 清单与项目迁移包）。
 
 ### Phase 3 · 生产时间线与声画同步（Timeline / Audio）
-- **目标**：基于 **WebCodecs + Mediabunny + OTIO** 构建「生产时间线（Production Timeline）」：镜头顺片、时长拖拽、播放头原位生成候选（对标 Firefly Timeline 体验）、多角色配音/字幕/BGM 轨、一键动态预演（Animatic）、FFmpeg 渲染成片与 OTIO 移交 Kdenlive 精剪。
+- **目标**：基于 **Native GPU 渲染 + `libmpv` Native Texture 硬解 + OTIO** 构建「生产时间线（Production Timeline）」：镜头顺片、时长拖拽、播放头原位生成候选（对标 Firefly Timeline 体验）、多角色配音/字幕/BGM 轨、一键动态预演（Animatic）、FFmpeg 渲染成片与 OTIO 移交 Kdenlive 精剪。
 
 ### Phase 4 · 节点工作流展开态与插件生态（Workflow Graph & Open Plugin Hub）
-- **目标**：基于 **XYFlow v12** 提供「按需展开」的高级节点图视图（普通创作者仍看到「生成角色三视图 / 生成一组分镜 / 带口型对白」，高阶创作者一键展开节点图微调与另存模板）；开放第三方插件热加载、QuickJS/Extism 沙盒与社区工具模板。
+- **目标**：在原生 GPU 画布中提供「按需展开」的高级节点图视图（普通创作者仍看到「生成角色三视图 / 生成一组分镜 / 带口型对白」，高阶创作者一键展开节点图微调与另存模板）；开放第三方插件热加载、Extism Wasm + SDUI (`UiNode` / `CanvasDrawOp`) 原生安全扩展与社区工具模板。
 
 ### Phase 5 · 3D 导演台与虚拟制片（3D Stage）
 - **目标**：完全建立在 Project Graph 与 Shot 模型之上，接入 **Blender Worker + OpenUSD + glTF/WebGPU（及可选 Godot MIT 实时预演）**，实现 3D 摆位、打光、虚拟摄影机轨迹同步回镜头参数。

@@ -163,12 +163,11 @@ MuWeave 按以下优先级自动发现并热加载插件目录（文件变更触
     "entry": "dist/plugin.wasm",
     "fallback_worker_capability": "image_inpaint"
   },
-  "frontend": {
-    "sandbox": "quickjs-worker",
-    "entry": "dist/ui.mjs",
+  "ui": {
+    "protocol": "sdui-v1",
     "slots": [
       { "target": "canvas.selection_toolbar", "label": "局部重绘", "icon": "brush", "when": "selection.kind == 'image'" },
-      { "target": "canvas.node_renderer", "node_type": "inpaint_mask" },
+      { "target": "canvas.overlay_tool", "tool_mode": "brush_mask" },
       { "target": "inspector.panel", "when": "selection.kind == 'image'" },
       { "target": "command_palette", "command": "inpaint.open" }
     ]
@@ -192,11 +191,10 @@ MuWeave 按以下优先级自动发现并热加载插件目录（文件变更触
 1. **后端插件双形态**：
    - **轻量纯逻辑/数据转换/协议校验插件**（如 Prompt 编译器、格式导入导出、C2PA 签名、`@风格` 方言映射）：通过 **Extism + `wazero`** 在 Go 进程内运行 `.wasm`，纯 Go 零 CGO，内存上限、CPU 超时、宿主函数白名单严格受控。
    - **重计算/GPU/外部工具插件**（如 ComfyUI 节点流、Python 脚本、本地推理、Blender/Krita 桥）：走进程外 **Worker Protocol**，通过能力令牌与 `cred://` 代理调用，绝不直接把用户全量密钥暴露给插件环境变量。
-2. **前端 UI 插件隔离**：
-   - **逻辑层**：运行于 **QuickJS WASM (`quickjs-emscripten`)** 或隔离 Web Worker，禁止直接访问 `window.localStorage`、宿主 Cookie 与任意跨域网络（所有网络请求必须经宿主审计代理并校验 `permissions`）。
-   - **渲染层**：
-     - **Tier 1（推荐，零视觉割裂）**：声明式 UI Schema（由宿主使用统一的 Base UI + Tailwind v4 Design Tokens 原生渲染，保证所有插件和主工作台拥有一致的高级质感）；
-     - **Tier 2（重交互视觉工具，如局部涂抹画笔 / 3D 机位盘 / 音频波形）**：挂载于受限 Canvas/WebGPU 能力容器或隔离 Shadow/Iframe 通道，通过结构化 `postMessage` 协议向宿主提交 `ChangePlan` 与画布叠加层指令。
+2. **纯原生客户端 UI 扩展（零 Web / 零 JS / 零原生动态库崩溃）**：
+   - **严禁**在原生桌面客户端内 `dlopen` 第三方 `.dylib/.dll`，亦**不依赖浏览器/WebView/JS 沙盒**；
+   - **Tier 1 · 声明式原生界面协议（SDUI `UiNode`）**：服务端 Wasm/Worker 插件返回标准 Protobuf `UiNode` 面板描述树，由原生桌面客户端（Flutter Impeller / Rust GPUI）用统一设计系统原语实时渲染，零样式割裂、零崩溃风险；
+   - **Tier 2 · 画布向量叠加指令流（`CanvasDrawOp`）**：局部重绘涂抹、运动轨迹箭头、构图框选等高频交互，由客户端本地 GPU 以 120fps 原生采集与绘制，仅将归一化几何坐标与压感数据通过 gRPC 提交插件执行（详见 [RFC-NATIVE-CS-CLIENT.md](RFC-NATIVE-CS-CLIENT.md)）。
 
 ### 4.4 插件独立开发与验收沙盒（Plugin Workbench）
 
